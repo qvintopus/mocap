@@ -114,7 +114,7 @@ components:
   ComfyUI-KJNodes:
     kind: comfy_node
     repo: https://github.com/kijai/ComfyUI-KJNodes
-    ref: 124c61ac65824e9fe3164fcec8e2263be459acfc
+    ref: 187868f53a7d9df007dbfe85891dab41453f7933
     track: branch
     env: comfy
     purpose: dep of DepthAnythingV3; misc mask/image utils
