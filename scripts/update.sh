@@ -8,6 +8,7 @@
 #   scripts/update.sh --rollback TAG  restore manifest+locks from snapshot tag and reinstall
 #   scripts/update.sh --list-snapshots
 . "$(dirname "$0")/lib/common.sh"
+set +o pipefail   # `cmd | head` patterns below; errors handled explicitly
 cd "$ROOT"
 
 CHECK=0 YES=() ROLLBACK=""
@@ -57,9 +58,9 @@ compare() { # slug base head -> "count<TAB>title1; title2..."
 
 c_info "checking components"
 while IFS=$'\t' read -r name kind repo ref track dest env ce; do
-  read -r lsha label < <(latest_ref "$repo" "$track")
+  read -r lsha label < <(latest_ref "$repo" "$track") || true
   [[ -z $lsha || $lsha == "$ref" ]] && { c_ok "$name up to date"; continue; }
-  IFS=$'\t' read -r cnt summ < <(compare "$(gh_slug "$repo")" "$ref" "$lsha")
+  IFS=$'\t' read -r cnt summ < <(compare "$(gh_slug "$repo")" "$ref" "$lsha"; echo) || true
   risk=low; [[ $ce == 1 ]] && risk="med (rebuilds pixi env)"; [[ $name == ComfyUI ]] && risk="med (core)"
   ROWS+=("$name|component|${ref:0:10}|${lsha:0:10} $label|$cnt|$summ|$risk|$lsha")
 done < <(mf components)
