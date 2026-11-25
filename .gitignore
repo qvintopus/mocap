@@ -1,0 +1,9 @@
+envs/
+tools/
+models/
+cache/
+shots/
+secrets/
+!secrets/README.md
+*.yaml.tmp
+__pycache__/

@@ -1,0 +1,15 @@
+# ComfyUI host env. Compiled -> locks/comfy.txt by install.sh/update.sh (uv pip compile --torch-backend).
+torch==2.9.1
+torchvision==0.24.1
+torchaudio==2.9.1
+-r ../tools/ComfyUI/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-KJNodes/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-HyMotion/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-Multiband/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-MotionCapture/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-SAM3DBody/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-DepthAnythingV3/requirements.txt
+-r ../tools/ComfyUI/custom_nodes/ComfyUI-GeometryPack/requirements.txt
+# segment-anything-2 node: no extra deps
+huggingface_hub[hf_xet]

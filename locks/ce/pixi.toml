@@ -1,0 +1,289 @@
+[workspace]
+name = "comfy-env"
+version = "0.1.0"
+channels = [
+    "conda-forge",
+    "pozzettiandrea",
+]
+platforms = [
+    "linux-64",
+]
+
+[feature.depthanythingv3-nodes.dependencies]
+python = "3.12.*"
+pip = "*"
+setuptools = ">=75.0,<82"
+c-compiler = "*"
+av = "*"
+
+[feature.depthanythingv3-nodes.pypi-dependencies]
+comfy-kitchen = "*"
+huggingface_hub = "*"
+accelerate = ">=0.25.0"
+einops = ">=0.7.0,<1.0.0"
+omegaconf = ">=2.3.0,<3.0.0"
+safetensors = ">=0.4.0,<1.0.0"
+addict = "*"
+trimesh = "*"
+plyfile = ">=1.0.0"
+e3nn = ">=0.5.0"
+comfy-aimdo = "*"
+transformers = "*"
+
+[feature.depthanythingv3-nodes.pypi-dependencies.torch]
+version = "==2.9.1"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.depthanythingv3-nodes.pypi-dependencies.torchvision]
+version = "==0.24.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.depthanythingv3-nodes.pypi-dependencies.torchaudio]
+version = "==2.9.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.depthanythingv3-nodes.system-requirements.libc]
+family = "glibc"
+version = "2.44"
+
+[feature.depthanythingv3-nodes.activation.env]
+KMP_DUPLICATE_LIB_OK = "TRUE"
+
+[feature.geometrypack-nodes.dependencies]
+python = "3.12.*"
+pip = "*"
+setuptools = ">=75.0,<82"
+cgal = "*"
+igl = "*"
+scipy = ">=1.11,<1.17"
+pillow = ">=9.0.0"
+matplotlib = ">=3.5.0"
+pyvista = ">=0.43.0"
+pyopengl = ">=3.1.10"
+rtree = "*"
+tqdm = ">=4.60.0"
+trimesh = "*"
+av = "*"
+safetensors = "*"
+einops = "*"
+psutil = "*"
+
+[feature.geometrypack-nodes.dependencies.bpy]
+version = "*"
+channel = "pozzettiandrea"
+
+[feature.geometrypack-nodes.pypi-dependencies]
+comfy-kitchen = "*"
+requests = ">=2.25.0"
+point-cloud-utils = ">=0.30.0"
+fast-simplification = ">=0.1.5"
+pymeshfix = ">=0.17.0"
+xatlas = ">=0.0.11"
+skeletor = ">=1.2.0"
+pynanoinstantmeshes = "*"
+comfy-aimdo = "*"
+torchgen = "*"
+
+[feature.geometrypack-nodes.pypi-dependencies.torch]
+version = "==2.9.1"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.geometrypack-nodes.pypi-dependencies.torchvision]
+version = "==0.24.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.geometrypack-nodes.pypi-dependencies.torchaudio]
+version = "==2.9.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.geometrypack-nodes.pypi-dependencies.pyquadriflow]
+version = ">=0.2.0"
+index = "https://pozzettiandrea.github.io/pyQuadriFlow/simple/"
+
+[feature.geometrypack-nodes.pypi-dependencies.pygeogram-ap]
+version = ">=0.1.0"
+index = "https://pozzettiandrea.github.io/pygeogram/simple/"
+
+[feature.geometrypack-nodes.pypi-dependencies.pypmp]
+version = ">=0.1.0"
+index = "https://pozzettiandrea.github.io/pypmp/simple/"
+
+[feature.geometrypack-nodes.pypi-dependencies.pyquadwild]
+version = ">=0.1.0"
+index = "https://pozzettiandrea.github.io/pyquadwild/simple/"
+
+[feature.geometrypack-nodes.pypi-dependencies.pymesh2]
+version = ">=0.3"
+index = "https://pozzettiandrea.github.io/PyMesh/simple/"
+
+[feature.geometrypack-nodes.target.linux-64.dependencies]
+mesalib = "*"
+libglu = "*"
+libglvnd = "*"
+xorg-libsm = "*"
+mmgpy = ">=0.5.2,<0.14"
+pymeshlab = "*"
+
+[feature.geometrypack-nodes.target.linux-64.pypi-dependencies]
+embreex = "*"
+
+[feature.geometrypack-nodes.system-requirements.libc]
+family = "glibc"
+version = "2.44"
+
+[feature.geometrypack-nodes.activation.env]
+KMP_DUPLICATE_LIB_OK = "TRUE"
+
+[feature.motioncapture-nodes.dependencies]
+python = "3.12.*"
+pip = "*"
+setuptools = ">=75.0,<82"
+ffmpeg = "*"
+av = "*"
+
+[feature.motioncapture-nodes.dependencies.bpy]
+version = "*"
+channel = "pozzettiandrea"
+
+[feature.motioncapture-nodes.pypi-dependencies]
+comfy-kitchen = "*"
+pillow = ">=9.0.0"
+opencv-python-headless = ">=4.8.0"
+av = ">=13.0.0"
+scipy = "*"
+lightning = ">=2.0.0"
+hydra-core = ">=1.3.0"
+hydra-zen = "*"
+hydra-colorlog = "*"
+timm = ">=0.9.0"
+einops = ">=0.6.0"
+rich = ">=13.0.0"
+termcolor = "*"
+joblib = ">=1.2.0"
+scikit-image = ">=0.19.0"
+imageio = ">=2.34.0"
+ffmpeg-python = ">=0.2.0"
+trimesh = ">=3.20.0"
+chumpy-fork = "*"
+smplx = ">=0.1.28"
+pycolmap = "*"
+bvh = ">=0.3"
+lapx = "*"
+yacs = ">=0.1.8"
+huggingface-hub = ">=1.0.0"
+gdown = ">=4.7.0"
+roma = ">=1.3.0"
+dill = ">=0.3.6"
+fvcore = ">=0.1.5"
+transformers = ">=4.50.0"
+hf_xet = "*"
+braceexpand = "*"
+webdataset = ">=0.2.0"
+loguru = ">=0.7.0"
+optree = ">=0.9.0"
+pyrootutils = ">=1.0.4"
+iopath = ">=0.1.7"
+tabulate = "*"
+portalocker = "*"
+psutil = ">=5.9.0"
+comfy_aimdo = "*"
+
+[feature.motioncapture-nodes.pypi-dependencies.torch]
+version = "==2.9.1"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.motioncapture-nodes.pypi-dependencies.torchvision]
+version = "==0.24.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.motioncapture-nodes.pypi-dependencies.torchaudio]
+version = "==2.9.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.motioncapture-nodes.target.linux-64.dependencies]
+xorg-libsm = "*"
+
+[feature.motioncapture-nodes.target.linux-64.pypi-dependencies]
+pyrender = ">=0.1.45"
+
+[feature.motioncapture-nodes.system-requirements.libc]
+family = "glibc"
+version = "2.44"
+
+[feature.motioncapture-nodes.activation.env]
+KMP_DUPLICATE_LIB_OK = "TRUE"
+
+[feature.sam3dbody-nodes.dependencies]
+python = "3.12.*"
+pip = "*"
+setuptools = ">=75.0,<82"
+av = "*"
+
+[feature.sam3dbody-nodes.dependencies.bpy]
+version = "*"
+channel = "pozzettiandrea"
+
+[feature.sam3dbody-nodes.pypi-dependencies]
+comfy-kitchen = "*"
+pillow = ">=9.0.0"
+opencv-python-headless = ">=4.8.0"
+huggingface-hub = ">=0.16.0"
+transformers = "*"
+einops = ">=0.6.0"
+timm = ">=0.9.0"
+roma = ">=1.3.0"
+psutil = "*"
+av = "*"
+comfy-aimdo = "*"
+
+[feature.sam3dbody-nodes.pypi-dependencies.torch]
+version = "==2.9.1"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.sam3dbody-nodes.pypi-dependencies.torchvision]
+version = "==0.24.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.sam3dbody-nodes.pypi-dependencies.torchaudio]
+version = "==2.9.*"
+index = "https://download.pytorch.org/whl/cu128"
+
+[feature.sam3dbody-nodes.pypi-dependencies.trimesh]
+version = "*"
+extras = [
+    "easy",
+]
+
+[feature.sam3dbody-nodes.target.linux-64.dependencies]
+xorg-libsm = "*"
+
+[feature.sam3dbody-nodes.system-requirements.libc]
+family = "glibc"
+version = "2.44"
+
+[feature.sam3dbody-nodes.activation.env]
+KMP_DUPLICATE_LIB_OK = "TRUE"
+
+[environments.depthanythingv3-nodes]
+features = [
+    "depthanythingv3-nodes",
+]
+no-default-feature = true
+
+[environments.geometrypack-nodes]
+features = [
+    "geometrypack-nodes",
+]
+no-default-feature = true
+
+[environments.motioncapture-nodes]
+features = [
+    "motioncapture-nodes",
+]
+no-default-feature = true
+
+[environments.sam3dbody-nodes]
+features = [
+    "sam3dbody-nodes",
+]
+no-default-feature = true

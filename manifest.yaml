@@ -1,0 +1,189 @@
+# Mocap environment manifest — single source of truth.
+# Every thing installed is pinned here (git commit / HF revision / sha256 / hashed pip lock).
+# Edit by hand or via scripts/update.sh. install.sh reproduces exactly what is listed.
+schema: 1
+
+system:
+  cuda_wheel: cu128              # torch wheel index tag (driver must support CUDA 12.8+)
+  min_driver: "570.0"
+  min_vram_gb: 6
+  pixi: v0.84.2                  # used by comfy-env isolated node envs
+  uv_min: "0.9.0"
+  blender:
+    version: 5.3.0
+    url: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+    sha256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+    dest: tools/blender
+
+envs:
+  comfy:                         # ComfyUI host env (nodes w/ comfy-env spawn own pixi envs)
+    python: "3.12"
+    requirements: reqs/comfy.in
+    lock: locks/comfy.txt
+  corridorkey:
+    python: "3.11"
+    requirements: reqs/corridorkey.in
+    lock: locks/corridorkey.txt
+  tools:                         # pipeline glue (numpy/scipy/smplx for merge, ffmpeg wrappers)
+    python: "3.12"
+    requirements: reqs/tools.in
+    lock: locks/tools.txt
+    torch_backend: cpu           # glue only needs CPU torch (saves ~5GB)
+
+# kind: app        -> cloned to <dest>
+#       comfy_node -> cloned to tools/ComfyUI/custom_nodes/<name>
+# track: what update.sh compares against: "tags" (latest semver tag) or "branch" (default branch HEAD)
+# comfy_env: true  -> node uses comfy-env/pixi isolated env (install.py run after clone)
+components:
+  ComfyUI:
+    kind: app
+    repo: https://github.com/comfyanonymous/ComfyUI
+    ref: cab5f4e13b83c58482cd514afb22ca925e117638   # v0.46.3
+    track: tags
+    dest: tools/ComfyUI
+    env: comfy
+    purpose: Node graph runtime + headless API for mask/body workflows
+  CorridorKey2.0:
+    kind: app
+    repo: https://github.com/nikopueringer/CorridorKey2.0
+    ref: 485f5e9ab759ead6138cc990776184b59d6ea971
+    track: branch
+    dest: tools/CorridorKey2.0
+    env: corridorkey
+    purpose: High fidelity green/blue screen keying (alpha + fg)
+  ComfyUI-segment-anything-2:
+    kind: comfy_node
+    repo: https://github.com/kijai/ComfyUI-segment-anything-2
+    ref: 0c35fff5f382803e2310103357b5e985f5437f32
+    track: branch
+    env: comfy
+    purpose: SAM2.1 video segmentation -> subject mask (regular backgrounds)
+  ComfyUI-VideoHelperSuite:
+    kind: comfy_node
+    repo: https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+    ref: 775ae691ecbab6a6d09a2c186f95d130cf8a10d3
+    track: branch
+    env: comfy
+    purpose: Video load/combine nodes
+  ComfyUI-MotionCapture:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-MotionCapture
+    ref: 09e90d86ec0eb9bca1edba17673231490380957a
+    track: branch
+    env: comfy
+    comfy_env: true
+    purpose: GVHMR world-grounded body mocap -> SMPL npz / BVH / FBX retarget
+  ComfyUI-SAM3DBody:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-SAM3DBody
+    ref: 6800ef98f25e407f46ad06e5ab8bb5c62e8cec8e
+    track: branch
+    env: comfy
+    comfy_env: true
+    purpose: SAM 3D Body (MHR) per-frame body+hands -> hand articulation
+  # ---- transitive node_reqs of the comfy-env nodes (pinned so comfy-env doesn't clone HEAD) ----
+  ComfyUI-CameraPack:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-CameraPack
+    ref: a58268fe5261d07ffeb93de26cc0d2558a5c0110
+    track: branch
+    env: comfy
+    purpose: dep of MotionCapture/SAM3DBody
+  ComfyUI-HyMotion:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-HyMotion
+    ref: 4de4c2844b0f71f124cc19c5612b74b671820609
+    track: branch
+    env: comfy
+    purpose: dep of MotionCapture
+  ComfyUI-Multiband:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-Multiband
+    ref: 121606fa1f36c11467f205f348aabc1395bd3de4
+    track: branch
+    env: comfy
+    purpose: dep of SAM3DBody
+  ComfyUI-DepthAnythingV3:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-DepthAnythingV3
+    ref: 20ef6c8ccf8d57a0ad6f6fa7031739eb8489f2a4
+    track: branch
+    env: comfy
+    comfy_env: true
+    purpose: dep of SAM3DBody (depth size correction)
+  ComfyUI-KJNodes:
+    kind: comfy_node
+    repo: https://github.com/kijai/ComfyUI-KJNodes
+    ref: 187868f53a7d9df007dbfe85891dab41453f7933
+    track: branch
+    env: comfy
+    purpose: dep of DepthAnythingV3; misc mask/image utils
+  ComfyUI-GeometryPack:
+    kind: comfy_node
+    repo: https://github.com/PozzettiAndrea/ComfyUI-GeometryPack
+    ref: 1cbd14431bc88df27e5368f3e375b6bafd09006e
+    track: branch
+    env: comfy
+    comfy_env: true
+    purpose: dep of DepthAnythingV3
+
+# Model weights. source: hf (repo+revision) | url. dest relative to repo root.
+# sha256 map filled on first fetch (scripts/lib/fetch.py --record) then enforced.
+# gated: needs user action (license/registration); never auto-downloaded from mirrors.
+models:
+  - id: gvhmr
+    source: hf
+    repo: apozz/motion-capture-safetensors
+    revision: 4d1ff1105aad31ef01d2aa2c1151a0317d267925
+    files: [gvhmr.safetensors, vitpose.safetensors, hmr2.safetensors]
+    dest: models/comfy/motion_capture
+    license: GVHMR (research) / ViTPose Apache-2.0 / HMR2 MIT
+    sha256:
+      gvhmr.safetensors: 4af7ef698daf94ca67b0e37e71ebbb5929f8194cacbffea89b7c9cfe41d7ed8e
+      vitpose.safetensors: d16416a8f56799afae87233d433eb81d377a1af45c2d31de9799b73bfe56824e
+      hmr2.safetensors: 49107d7a0a12b886da80d1b736b8e1c10b8685f22b5e4d73e2173605f7eadc8b
+  - id: gvhmr-dpvo
+    source: hf
+    repo: apozz/motion-capture-safetensors
+    revision: 4d1ff1105aad31ef01d2aa2c1151a0317d267925
+    files: [dpvo.pth]
+    dest: models/comfy/motion_capture/dpvo
+    optional: true                # moving-camera only
+    license: DPVO MIT
+    sha256: {}
+  - id: sam3dbody
+    source: hf
+    repo: apozz/sam-3d-body-safetensors
+    revision: 0c0bd82453ec0a6c14caa2de3ae47c667c11546a
+    files: [model.safetensors, model_config.yaml, assets/mhr_model.pt]
+    dest: models/comfy/sam3dbody
+    license: SAM License (Meta)
+    sha256:
+      model.safetensors: d5c6a3346723737ac1067813bbc337d59ffd9f0c1dbdb0ef2fc1a7fff19f011f
+      model_config.yaml: 1012fc3f39cb5e90e3f8fbadf7bded31604bfafdce0321d17a7c1a2d3f08b88d
+      assets/mhr_model.pt: 352e271a6c42729c68554ceaea0c955e866970160c31e35506d782dc0f7377bc
+  - id: sam2-base-plus
+    source: hf
+    repo: Kijai/sam2-safetensors
+    revision: f885607d88bb3f9145efa49c3e3c50a9e5bf13eb # pinned to commit on first `fetch.py --record`
+    files: [sam2.1_hiera_base_plus.safetensors]
+    dest: models/comfy/sam2
+    license: Apache-2.0
+    sha256:
+      sam2.1_hiera_base_plus.safetensors: eb4b5f725c8b68205aa05bbe6b27efc628b18b4b9c7b9bb8218991b86b9a4932
+  - id: corridorkey
+    source: script                # tools/CorridorKey2.0/scripts/download_weights.py (pins its own VFMs)
+    repo: nikopueringer/CorridorKey2.0
+    revision: cf44a8db3f024bb49fd59daa408848ccf05f7477
+    dest: tools/CorridorKey2.0
+    license: CorridorKey (CC BY-NC-SA 4.0 variant) + NVIDIA OML / MIT / CC-BY-4.0
+  - id: smpl-body-models
+    source: manual
+    gated: true
+    dest: models/comfy/motion_capture/body_models
+    from: secrets/body_models        # put files here: smplx/SMPLX_{NEUTRAL,MALE,FEMALE}.npz, smpl/SMPL_{NEUTRAL,MALE,FEMALE}.npz
+    files: [smplx/SMPLX_NEUTRAL.npz, smplx/SMPLX_MALE.npz, smplx/SMPLX_FEMALE.npz]
+    instructions: |
+      Register + download at https://smpl-x.is.tue.mpg.de (SMPL-X v1.1 NPZ) and https://smpl.is.tue.mpg.de.
+      Place SMPLX_*.npz in secrets/body_models/smplx/ and SMPL_*.npz (renamed SMPL_NEUTRAL.npz etc.) in secrets/body_models/smpl/.
+    license: SMPL-X non-commercial research
