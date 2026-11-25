@@ -212,6 +212,7 @@ def cmd_mask(a):
     cover = np.mean([cv2.imread(str(f), 0).mean() > 1 for f in sorted(png.glob("*.png"))[:: max(1, N // 50)]])
     sh(["ffmpeg", "-y", "-v", "error", "-framerate", m["fps"], "-i", png / "%06d.png", "-c:v", "libx264",
         "-crf", "0", "-pix_fmt", "yuv420p", d / "masks/mask.mp4"])
+    shutil.copy2(d / "masks/mask.mp4", d / "masks/mask_sam2.mp4")  # kept as CorridorKey hint
     # preview: subject composited over grey (also useful as clean input)
     sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-i", d / "masks/mask.mp4", "-filter_complex",
         "[0:v]format=gbrp[v];[1:v]format=gray,format=gbrp[m];color=gray:s=%dx%d:r=%s,format=gbrp[bg];"
@@ -228,14 +229,18 @@ def cmd_key(a):
     out = d / "key"
     shutil.rmtree(out, ignore_errors=True)
     ck = ROOT / "tools/CorridorKey2.0"
-    hint = d / "masks/mask.mp4"
+    hint = d / "masks/mask_sam2.mp4"  # never the key output itself (re-run safe)
+    if not hint.exists() and (d / "masks/mask.mp4").exists():
+        shutil.copy2(d / "masks/mask.mp4", hint)
     cmd = [ROOT / "envs/corridorkey/bin/python", "infer.py", "--input", d / "input/src.mp4", "--output_dir", out,
            "--outputs", "alpha", "fg", "checker"]
     if hint.exists():
         cmd += ["--hint_video", hint, "--hint_quality", str(a.hint_quality)]
-    if a.low_vram:
-        cmd += ["--low_vram"]
-    sh(cmd, cwd=ck)
+    if a.hann_chunk:  # default: CorridorKey auto-picks window/low-VRAM from free GPU memory
+        cmd += ["--low_vram", "--hann_chunk", str(a.hann_chunk), "--hann_stride", str(max(1, a.hann_chunk // 2))]
+    if a.frames:
+        cmd += ["--num_frames", str(a.frames)]
+    sh(cmd, cwd=ck, env={**os.environ, "PYTORCH_ALLOC_CONF": "expandable_segments:True"})
     alpha = next(iter(sorted(out.rglob("*alpha*.mp4"))), None) or next(iter(sorted(out.rglob("*alpha*"))))
     print(f"[key] alpha: {alpha}")
     # CorridorKey alpha -> binary mask frames (replaces SAM2 mask for body/hands)
@@ -254,7 +259,10 @@ def link_input(path, name):
     dst = C.INPUT_DIR / name
     if dst.exists() or dst.is_symlink():
         dst.unlink()
-    dst.symlink_to(Path(path).resolve())
+    try:  # ComfyUI rejects symlinks leaving input/ -> hardlink, else copy
+        os.link(Path(path).resolve(), dst)
+    except OSError:
+        shutil.copy2(path, dst)
     return name
 
 
@@ -369,7 +377,8 @@ def main():
     def key_args(s):
         s.add_argument("--hint-quality", type=float, default=0.95)
         s.add_argument("--thresh", type=int, default=128)
-        s.add_argument("--low-vram", action="store_true", default=True)
+        s.add_argument("--hann-chunk", type=int, default=0, help="force low-VRAM window (0=auto; OOM -> try 4, 2, 1)")
+        s.add_argument("--frames", type=int, default=0, help="test only: key first N frames (mask.mp4 then shorter than video)")
 
     def body_args(s, chunk=True):
         s.add_argument("--moving-camera", action="store_true")

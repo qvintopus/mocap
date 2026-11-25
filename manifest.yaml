@@ -191,3 +191,10 @@ models:
          into secrets/body_models/smpl/   (converted to SMPL_*.npz automatically)
       3) scripts/install.sh --only models
     license: SMPL / SMPL-X non-commercial research
+    sha256:
+      smplx/SMPLX_NEUTRAL.npz: 376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992
+      smplx/SMPLX_MALE.npz: ab318e3f37d2bfaae26abf4e6fab445c2a610e1d63714794d60379cc263bc2a5
+      smplx/SMPLX_FEMALE.npz: b2a3686c9d6d218ff6822fba411c607a3c8125a70af340f384ce68bebecabe0e
+      smpl/SMPL_NEUTRAL.npz: 4404c7417dd3659ccaefed09ca4a057a34105165050055d03775a761280af5e8
+      smpl/SMPL_MALE.npz: a5a1664d53d7034dbd3cf2e9e8e05f9fe92656b33c2b38e90bde74e5bd7398c4
+      smpl/SMPL_FEMALE.npz: 3904aa2ba774e930515b3c5e58f3284f006240a771c4b080052188a121e2f8ac

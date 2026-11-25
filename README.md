@@ -23,7 +23,7 @@ pipeline/run.sh body   myshot      # GVHMR -> body/gvhmr_smplx.npz + body.bvh
 pipeline/run.sh hands  myshot      # SAM 3D Body per frame -> hands/sam3d.npz
 pipeline/run.sh merge  myshot      # fit SMPL-X fingers/wrists -> merged/motion_smplx.npz
 pipeline/run.sh export myshot      # Blender -> export/myshot.{blend,fbx,bvh}
-# green screen: ingest ... --chroma ; then run `key` after `mask` (SAM2 mask = CorridorKey hint)
+# optional `key` after `mask`: CorridorKey refines SAM2 mask (green screen best, works on normal bg too)
 pipeline/run.sh comfy              # ComfyUI GUI on :8188 (workflows saved to workflows/comfyui/*.api.json)
 ```
 
@@ -47,6 +47,6 @@ Everything (uv cache, python, pixi, HF cache, comfy-env HOME) stays inside this 
 ## Hardware notes (8 GB VRAM)
 Stages run as separate processes; ComfyUI models are unloaded between stages. SAM2 runs in 120-frame chunks at 512 px
 (re-seeded from previous chunk's mask). SAM 3D Body runs fp32 (~1.2 fps on RTX 3070 Ti; `--every 2` halves time,
-merge interpolates). CorridorKey uses `--low_vram`.
+merge interpolates). CorridorKey auto-picks window from free VRAM (OOM → `key --hann-chunk 4|2|1`; close GPU-heavy apps).
 
 See `docs/CAPTURE_GUIDE.md`, `docs/MULTIVIEW.md`, `docs/LICENSES.md`.
