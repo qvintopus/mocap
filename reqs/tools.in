@@ -1,7 +1,7 @@
 # pipeline glue env (no torch GPU needed except hand-fit; uses CPU torch fine)
 numpy<2.3
 scipy
-opencv-python-headless
+opencv-python
 smplx
 torch==2.9.1
 huggingface_hub[hf_xet]

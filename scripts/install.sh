@@ -158,6 +158,11 @@ fi
 # ---------------------------------------------------------------- models
 if (( ! SKIP_MODELS )) && { [[ -z $ONLY ]] || [[ $ONLY == *models* ]]; }; then
   c_info "models"
+  sm="$ROOT/secrets/body_models/smpl"
+  if compgen -G "$sm/*.pkl" >/dev/null || compgen -G "$sm/SMPL_*.npz" >/dev/null; then
+    "$ROOT/envs/tools/bin/python" "$ROOT/scripts/convert_smpl_pkl.py" "$sm" "$ROOT/models/comfy/motion_capture/body_models/smpl" \
+      || c_warn "SMPL pkl conversion failed"
+  fi
   fetchpy --record || c_warn "some models missing (gated ones need manual step above)"
 fi
 

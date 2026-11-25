@@ -91,9 +91,10 @@ def main():
         src = m["source"]
         if src == "manual":
             frm = ROOT / m["from"]
-            for sub in ("smpl", "smplx"):
+            for sub in m.get("link_dirs", []):  # e.g. smplx/: symlink whole dir from secrets
                 s, d = frm / sub, dest / sub
                 if s.is_dir() and any(s.iterdir()) and not d.exists():
+                    d.parent.mkdir(parents=True, exist_ok=True)
                     d.symlink_to(os.path.relpath(s, d.parent))
             if not check_files(m, dest, a.record, doc):
                 print("  GATED — manual step required:\n    " + m["instructions"].strip().replace("\n", "\n    "))

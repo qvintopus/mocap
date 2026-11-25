@@ -1,0 +1,78 @@
+{
+ "1": {
+  "class_type": "VHS_LoadVideoPath",
+  "inputs": {
+   "format": "AnimateDiff",
+   "video": "/home/qvin/Work/gamedev/mocap/shots/tennis/input/src.mp4",
+   "force_rate": 0,
+   "custom_width": 578,
+   "custom_height": 512,
+   "frame_load_cap": 120,
+   "skip_first_frames": 0,
+   "select_every_nth": 1
+  }
+ },
+ "2": {
+  "class_type": "DownloadAndLoadSAM2Model",
+  "inputs": {
+   "model": "sam2.1_hiera_base_plus.safetensors",
+   "segmentor": "video",
+   "device": "cuda",
+   "precision": "bf16"
+  }
+ },
+ "3": {
+  "class_type": "PrimitiveString",
+  "inputs": {
+   "value": "[{\"x\": 270.22222222222223, \"y\": 213.33333333333334}, {\"x\": 277.33333333333337, \"y\": 320.0}, {\"x\": 256.0, \"y\": 405.33333333333337}]"
+  }
+ },
+ "4": {
+  "class_type": "PrimitiveString",
+  "inputs": {
+   "value": "[{\"x\": 14.222222222222223, \"y\": 199.11111111111111}, {\"x\": 435.2, \"y\": 142.22222222222223}]"
+  }
+ },
+ "5": {
+  "class_type": "Sam2Segmentation",
+  "inputs": {
+   "individual_objects": false,
+   "sam2_model": [
+    "2",
+    0
+   ],
+   "image": [
+    "1",
+    0
+   ],
+   "keep_model_loaded": false,
+   "coordinates_positive": [
+    "3",
+    0
+   ],
+   "coordinates_negative": [
+    "4",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "5",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "6",
+    0
+   ],
+   "filename_prefix": "mocap/tennis/c0000"
+  }
+ }
+}

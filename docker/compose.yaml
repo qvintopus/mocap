@@ -1,0 +1,28 @@
+# docker compose -f docker/compose.yaml up            -> ComfyUI on http://localhost:8188
+# docker compose -f docker/compose.yaml run --rm mocap scripts/install.sh --only models   (first time: weights into ./models)
+# docker compose -f docker/compose.yaml run --rm mocap pipeline/run.sh all myshot shots/myshot.mp4
+name: mocap
+services:
+  mocap:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: mocap:latest
+    ports: ["127.0.0.1:8188:8188"]
+    shm_size: 8gb
+    environment:
+      - HF_TOKEN
+      - MOCAP_COMFY_ARGS
+    volumes:
+      - ../models:/opt/mocap/models
+      - ../secrets:/opt/mocap/secrets:ro
+      - ../shots:/opt/mocap/shots
+      - ../cache/hf:/opt/mocap/cache/hf
+      - ../manifest.yaml:/opt/mocap/manifest.yaml
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

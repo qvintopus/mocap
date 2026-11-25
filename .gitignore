@@ -3,7 +3,7 @@ tools/
 models/
 cache/
 shots/
-secrets/
+secrets/*
 !secrets/README.md
 *.yaml.tmp
 __pycache__/
